@@ -20,11 +20,23 @@ input,select,button,.btn{font:inherit;font-size:16px;padding:9px 14px;border:1px
 footer{text-align:center;padding:20px;color:#567;overflow-wrap:anywhere}
 @media(max-width:600px){header img{width:48px;height:48px}h1{font-size:1rem}.bar{grid-template-columns:1fr}.labels{grid-template-columns:repeat(2,1fr)}}
 @media print{header,nav,footer,.no-print{display:none}body{background:#fff}.labels{grid-template-columns:repeat(3,1fr)}}
+
+body{background:#eef2f8}.side{position:fixed;inset:0 0 0 auto;width:220px;background:#0f2244;color:#fff;padding:14px;text-align:center}
+.side img{width:90px;background:#fff;border-radius:50%;padding:4px}.side nav{position:static;display:block;background:none;text-align:right;padding:0}
+.side nav a{display:block;border-radius:8px;margin:6px 0;padding:10px}.side nav a.on{background:#d3273e;color:#fff}
+.page{margin-right:220px}main{max-width:1200px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(270deg,#fff,#cfe0f5);border-radius:14px;padding:22px;margin-bottom:12px}.hero h2{margin:0;font-size:2rem;color:#14508c;border-right:5px solid #d3273e;padding-right:12px}.hero img{width:130px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}.kpis a{background:#fff;border-radius:12px;padding:14px;text-decoration:none;color:inherit;border-bottom:5px solid}.kpis b{display:block;font-size:2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.grid .card{margin:0}
+.donut{width:150px;height:150px;border-radius:50%;margin:10px auto;display:grid;place-items:center}.donut b{background:#fff;width:105px;height:105px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}.cal button{padding:4px 0;border:0}.cal .due{background:#14508c;color:#fff}
+.depts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+@media(max-width:800px){.side{position:static;width:auto;padding:8px}.side img,.side p{display:none}.side nav{display:flex;justify-content:center}.page{margin:0}.kpis{grid-template-columns:repeat(2,1fr)}.hero img{width:80px}.hero h2{font-size:1.4rem}}
+@media print{.side{display:none}.page{margin:0}}
 </style></head><body>
-<header><img src="logo-hospital.png" alt="لوجو المستشفى"><div><h1>مستشفى صدر المنصورة</h1><p>قسم الأجهزة الطبية</p></div><img src="logo-dept.png" alt="لوجو القسم"></header>
-<nav><a href="#">الأجهزة</a><a href="#labels">طباعة الأكواد</a></nav>
+<aside class="side"><img src="logo-hospital.png" alt=""><p>مستشفى صدر المنصورة</p><nav><a href="#">لوحة التحكم</a><a href="#list">الأجهزة الطبية</a><a href="#faults">بلاغات الأعطال</a><a href="#labels">طباعة الأكواد</a></nav></aside><div class="page"><header><img src="logo-hospital.png" alt="لوجو المستشفى"><div><h1>مستشفى صدر المنصورة</h1><p>قسم الأجهزة الطبية</p></div><img src="logo-dept.png" alt="لوجو القسم"></header>
 <main id="v">جاري التحميل…</main>
-<footer>للتواصل: <a href="mailto:mansourachestdiseaseshospital@gmail.com">mansourachestdiseaseshospital@gmail.com</a></footer>
+<footer>للتواصل: <a href="mailto:mansourachestdiseaseshospital@gmail.com">mansourachestdiseaseshospital@gmail.com</a></footer></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -40,8 +52,8 @@ function deptSelect(p,then){const s=el("select","",p);["",...new Set(D.map(d=>d[
 function device(d){
  if(!d)return void el("p","الجهاز غير موجود في آخر تحديث",v);
  const top=el("div","",v,"card");el("h2",d["اسم الجهاز"],top);tag(top,d);
- const a=el("div","",top,"acts no-print");link(a,"كل الأجهزة","#","btn");
- if(d["القسم"]){const b=el("button","أجهزة نفس القسم",a);b.onclick=()=>{dept=d["القسم"];q=st="";location.hash=""}}
+ const a=el("div","",top,"acts no-print");link(a,"كل الأجهزة","#list","btn");
+ if(d["القسم"]){const b=el("button","أجهزة نفس القسم",a);b.onclick=()=>{dept=d["القسم"];q=st="";location.hash="list"}}
  link(a,"إبلاغ عن عطل","mailto:"+MAIL+"?subject="+encodeURIComponent("بلاغ عطل: "+d.id)+"&body="+encodeURIComponent(d["اسم الجهاز"]+" - "+(d["القسم"]||"")+"\nوصف العطل: "),"btn");
  [["بيانات الجهاز",F.slice(1,11)],["التوريد والضمان",F.slice(11,13)],["المعايرة والصيانة",F.slice(13)]].forEach(([t,keys])=>{
   const k2=keys.filter(k=>d[k]);if(!k2.length)return;const c=el("div","",v,"card");el("h3",t,c);
@@ -65,10 +77,27 @@ function home(){
   if(r.length>max)el("button","عرض المزيد",list).onclick=()=>{max+=50;draw()}};
  i.oninput=()=>{q=i.value;max=50;draw()};draw();
 }
+let W=[];
+function faultList(p,n){if(!W.length)return void el("p","لا توجد بلاغات",p);W.slice(0,n).forEach(f=>{const a=link(p,"",href({id:f.code}),"item"),t=el("div",f.name+" | "+f.code,a);el("small","#"+f.no+" | "+f.date+" | "+f.dept+(f.level?" | "+f.level:""),t);el("span",f.state,a,"tag"+(f.state==="تم الإصلاح"?" ok":""))})}
+let month=new Date();
+function dash(){
+ const h=el("div","",v,"hero"),t=el("div","",h);el("h2","قسم الأجهزة الطبية",t);el("p","إدارة الأجهزة والدعم الفني",t);el("img","",h).src="logo-dept.png";
+ const n=D.length,ok=D.filter(d=>d["الحالة الفنية"]==="يعمل").length,bad=D.filter(d=>d["الحالة الفنية"]==="معطل").length;
+ const due={},m=month.getMonth()+1,y=month.getFullYear();D.forEach(d=>{const[a,b,c]=(d["تاريخ الزيارة القادمة"]||"").split("/").map(Number);if(b===m&&c===y)(due[a]=due[a]||[]).push(d)});
+ const k=el("div","",v,"kpis");[["إجمالي الأجهزة",n,"","#14508c"],["تعمل",ok,"يعمل","#1a9b50"],["معطلة",bad,"معطل","#d3273e"],["صيانة الشهر المعروض",Object.values(due).flat().length,null,"#6a55d0"]].forEach(([t,x,f,col])=>{const a=link(k,t,f===null?"#":"#list");a.style.borderColor=col;el("b",String(x),a);if(f!==null)a.onclick=()=>{st=f;dept=q=""}});
+ const g=el("div","",v,"grid"),card=t=>{const c=el("div","",g,"card");el("h3",t,c);return c};
+ const c1=card("حالة الأجهزة"),pc=n?ok/n*100:0,pb=n?bad/n*100:0,o=el("div","",c1,"donut");o.style.background=`conic-gradient(#1a9b50 0 ${pc}%,#d3273e 0 ${pc+pb}%,#aab7cc 0)`;el("b",Math.round(pc)+"%",o);el("p",`تعمل ${ok} | معطلة ${bad} | أخرى ${n-ok-bad}`,c1);
+ const c2=card("آخر بلاغات الأعطال");faultList(c2,3);link(c2,"عرض الكل","#faults");
+ const c3=card("الصيانة الوقائية"),nav=el("div","",c3,"acts"),mv=i=>{month=new Date(y,m-1+i,1);render()};el("button","السابق",nav).onclick=()=>mv(-1);el("b",month.toLocaleDateString("ar-EG",{month:"long",year:"numeric"}),nav);el("button","التالي",nav).onclick=()=>mv(1);
+ const cal=el("div","",c3,"cal"),out=el("div","",c3);["ح","ن","ث","ر","خ","ج","س"].forEach(x=>el("b",x,cal));for(let i=new Date(y,m-1,1).getDay();i>0;i--)el("span","",cal);
+ for(let i=1;i<=new Date(y,m,0).getDate();i++){const b=el("button",String(i),cal,due[i]?"due":"");b.onclick=()=>{out.textContent="";(due[i]||[]).forEach(d=>link(out,d["اسم الجهاز"]+" | "+d.id,href(d),"item"));if(!due[i])el("p","لا توجد زيارات",out)}}
+ const c4=card("الأقسام"),dg=el("div","",c4,"depts"),cnt={};D.forEach(d=>{const x=d["القسم"];if(x)cnt[x]=(cnt[x]||0)+1});
+ Object.entries(cnt).sort((a,b)=>b[1]-a[1]).forEach(([x,c])=>{const a=link(dg,x+" ("+c+")","#list","btn");a.onclick=()=>{dept=x;st=q=""}});
+}
 function render(){
  const h=location.hash.slice(1);v.textContent="";
- document.querySelectorAll("nav a").forEach((a,n)=>a.className=(n?h==="labels":h==="")?"on":"");
- if(h==="update")update();else if(h==="labels")labels();else if(h.startsWith("d="))device(D.find(x=>x.id===decodeURIComponent(h.slice(2))));else home();
+ document.querySelectorAll("nav a").forEach((a,n)=>a.className=a.getAttribute("href")===(h.startsWith("d=")?"#list":"#"+h)?"on":"");
+ if(h==="update")update();else if(h==="labels")labels();else if(h.startsWith("d="))device(D.find(x=>x.id===decodeURIComponent(h.slice(2))));else if(h==="list")home();else if(h==="faults"){const c=el("div","",v,"card");el("h3","بلاغات الأعطال",c);faultList(c,W.length)}else dash();
 }
 function update(){
  el("h2","تحديث البيانات من الإكسل",v);el("p","اختار ملف الإكسل، هينزل ملف data.json. ارفعه مكان القديم.",v);
@@ -85,7 +114,9 @@ function update(){
 }
 addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 let last="";
-async function load(){try{const t=await (await fetch("data.json?t="+Date.now(),{cache:"no-store"})).text();
+let lf="";
+async function load(){try{const w=await (await fetch("faults.json?t="+Date.now())).text();if(w!==lf){W=JSON.parse(w);lf=w;if(D.length)render()}}catch(e){}
+try{const t=await (await fetch("data.json?t="+Date.now(),{cache:"no-store"})).text();
  if(t!==last){D=JSON.parse(t);last=t;if(location.hash!=="#update")render()}}
  catch(e){if(!last)v.textContent="تعذر تحميل data.json. لازم الصفحة تكون مرفوعة على استضافة."}}
 load();setInterval(load,60000);

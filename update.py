@@ -1,3 +1,4 @@
+
 import json,re,sys,time,datetime,subprocess,collections
 from pathlib import Path
 import openpyxl
@@ -21,13 +22,21 @@ def convert():
         seen[i]+=1
         d['id']=i if seen[i]==1 else f'{i} ({seen[i]})'
         out.append(d)
+    it=wb['دفتر الأعطال'].iter_rows(values_only=True)
+    H=[s(h) for h in next(it)]
+    K={'no':'رقم أمر الشغل','date':'تاريخ العطل','code':'كود الجهاز','name':'اسم الجهاز','dept':'القسم','level':'درجة الخطورة','state':'الحالة'}
+    W=[]
+    for row in it:
+        r=dict(zip(H,row))
+        if s(r.get(K['code'])): W.append({k:s(r.get(c)) for k,c in K.items()})
+    (HERE/'faults.json').write_text(json.dumps(W[::-1],ensure_ascii=False),encoding='utf-8')
     wb.close()
     (HERE/'data.json').write_text(json.dumps(out,ensure_ascii=False),encoding='utf-8')
     return len(out)
 def git(*a): return subprocess.run(['git',*a],cwd=HERE).returncode
 def publish():
     if not (HERE/'.git').exists(): return
-    git('add','data.json')
+    git('add','data.json','faults.json')
     if git('diff','--cached','--quiet'): git('commit','-m','update data')
     if git('push'): raise RuntimeError('git push failed')
 done=None
